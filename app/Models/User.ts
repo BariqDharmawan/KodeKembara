@@ -1,9 +1,6 @@
 import { DateTime } from 'luxon'
-import { BaseModel, HasMany, HasOne, column, hasMany, hasOne } from '@ioc:Adonis/Lucid/Orm'
+import { BaseModel, column } from '@ioc:Adonis/Lucid/Orm'
 import crypto from 'node:crypto'
-import Profile from './Profile'
-import SkillExperience from './SkillExperience'
-import UserEducationalTaken from './UserEducationalTaken'
 import { TUserRole } from 'Contracts/types'
 export default class User extends BaseModel {
   public static selfAssignPrimaryKey = true
@@ -27,19 +24,4 @@ export default class User extends BaseModel {
 
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   public updatedAt: DateTime
-
-  @hasOne(() => Profile, {
-    foreignKey: 'user_uuid',
-  })
-  public profile: HasOne<typeof Profile>
-
-  @hasMany(() => SkillExperience, {
-    foreignKey: 'user_uuid',
-  })
-  public skillExperience: HasMany<typeof SkillExperience>
-
-  @hasMany(() => UserEducationalTaken, {
-    foreignKey: 'user_uuid',
-  })
-  public educational_taken: HasMany<typeof UserEducationalTaken>
 }

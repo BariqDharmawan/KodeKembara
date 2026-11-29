@@ -1,5 +1,4 @@
 import type { HttpContextContract } from '@ioc:Adonis/Core/HttpContext'
-import User from 'App/Models/User'
 
 export default class AuthController {
   /**
@@ -25,24 +24,6 @@ export default class AuthController {
       return response.status(422).json({
         message: 'You are input a wrong email/password',
       })
-    }
-  }
-
-  public async getCurrentUser({ auth }: HttpContextContract) {
-    return {
-      id: auth.user?.id,
-      email: auth.user?.email,
-      createdAt: auth.user?.createdAt,
-      updatedAt: auth.user?.updatedAt,
-    } as User
-  }
-
-  public async logout({ response, auth }: HttpContextContract) {
-    await auth.use('api').revoke()
-
-    return {
-      revoked: true,
-      response,
     }
   }
 }
