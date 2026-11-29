@@ -1,8 +1,3 @@
-interface InterfaceResAPI {
-  message: string
-  code: number
-}
+type TUserRole = 'user' | 'admin'
 
-type TUserRole = 'admin' | 'customer'
-
-export { InterfaceResAPI, TUserRole }
+export { TUserRole }

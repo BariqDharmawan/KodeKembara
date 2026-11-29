@@ -1,5 +1,4 @@
 import BaseSchema from '@ioc:Adonis/Lucid/Schema'
-import User from 'App/Models/User'
 
 export default class extends BaseSchema {
   protected tableName = 'users'
@@ -7,9 +6,10 @@ export default class extends BaseSchema {
   public async up() {
     this.schema.createTable(this.tableName, (table) => {
       table.uuid('id', { primaryKey: true }).primary()
-      table.string('email').notNullable().unique()
-      table.string('password').notNullable()
-      table.enum('role', User.ROLE_USER).notNullable().defaultTo(User.ROLE_USER[1])
+      table.string('name', 100).notNullable()
+      table.string('email', 150).notNullable().unique()
+      table.string('password', 255).notNullable()
+      table.enum('role', ['user', 'admin']).notNullable().defaultTo('user')
       table.timestamp('created_at', { useTz: true })
       table.timestamp('updated_at', { useTz: true })
     })
