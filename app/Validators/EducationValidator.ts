@@ -18,16 +18,19 @@ export default class EducationValidator {
     ]),
     name: schema.string({ trim: true }, [rules.maxLength(100)]),
     allows_ongoing: schema.boolean(),
-    symptoms: schema.array.optional([rules.uniqueBy('symptom_code')]).members(
-      schema.object().members({
-        symptom_code: schema.enum(
-          this.symptoms.map((symptom) => symptom.code),
-          [rules.notOneOf(this.nonEducationCodes)]
-        ),
-        cf_graduated: schema.number([rules.cfScale()]),
-        cf_ongoing: schema.number([rules.cfScale(), rules.zeroUnlessOngoing()]),
-      })
-    ),
+    // Only PUT has params.id; requiring symptoms there avoids wiping mappings by omission
+    symptoms: schema.array
+      .optional([rules.requiredIfExists('/params.id'), rules.uniqueBy('symptom_code')])
+      .members(
+        schema.object().members({
+          symptom_code: schema.enum(
+            this.symptoms.map((symptom) => symptom.code),
+            [rules.notOneOf(this.nonEducationCodes)]
+          ),
+          cf_graduated: schema.number([rules.cfScale()]),
+          cf_ongoing: schema.number([rules.cfScale(), rules.zeroUnlessOngoing()]),
+        })
+      ),
   })
 
   public messages = {
@@ -39,6 +42,7 @@ export default class EducationValidator {
     'name.maxLength': 'Nama riwayat pendidikan maksimal 100 karakter',
     'allows_ongoing.required': 'Nilai allows_ongoing wajib diisi',
     'allows_ongoing.boolean': 'Nilai allows_ongoing harus berupa boolean',
+    'symptoms.requiredIfExists': 'Pemetaan gejala wajib dikirim',
     'symptoms.array': 'Format pemetaan gejala tidak valid',
     'symptoms.uniqueBy': 'Kode gejala tidak boleh dikirim lebih dari sekali',
     'symptoms.*.required': 'Format pemetaan gejala tidak valid',
