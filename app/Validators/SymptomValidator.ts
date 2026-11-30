@@ -10,7 +10,8 @@ export default class SymptomValidator {
     ]),
     name: schema.string({ trim: true }, [rules.maxLength(150)]),
     category: schema.enum(['interest', 'skill', 'experience', 'education'] as const),
-    derived_only: schema.boolean.optional(),
+    // Only PUT has params.id; requiring the flag there avoids resetting it by omission
+    derived_only: schema.boolean.optional([rules.requiredIfExists('/params.id')]),
   })
 
   public messages = {
@@ -22,6 +23,7 @@ export default class SymptomValidator {
     'name.maxLength': 'Nama gejala maksimal 150 karakter',
     'category.required': 'Kategori gejala wajib diisi',
     'category.enum': 'Kategori gejala tidak valid',
+    'derived_only.requiredIfExists': 'Nilai derived_only wajib diisi',
     'derived_only.boolean': 'Nilai derived_only harus berupa boolean',
   }
 }

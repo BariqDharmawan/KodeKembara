@@ -9,7 +9,8 @@ export default class CareerValidator {
       rules.unique({ table: 'careers', column: 'code', whereNot: { id: this.ignoredId } }),
     ]),
     title: schema.string({ trim: true }, [rules.maxLength(100)]),
-    description: schema.string.optional({ trim: true }),
+    // Only PUT has params.id; requiring the description there avoids wiping it by omission
+    description: schema.string.optional({ trim: true }, [rules.requiredIfExists('/params.id')]),
   })
 
   public messages = {
@@ -19,5 +20,6 @@ export default class CareerValidator {
     'code.unique': 'Kode karir sudah digunakan',
     'title.required': 'Nama karir wajib diisi',
     'title.maxLength': 'Nama karir maksimal 100 karakter',
+    'description.requiredIfExists': 'Deskripsi karir wajib diisi',
   }
 }
