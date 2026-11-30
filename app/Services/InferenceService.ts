@@ -1,0 +1,114 @@
+import Education from 'App/Models/Education'
+import Rule from 'App/Models/Rule'
+
+interface AnswerInput {
+  symptom_code: string
+  user_cf: number
+}
+
+interface EducationInput {
+  education_code: string
+  status: 'graduated' | 'ongoing'
+}
+
+interface FiredRule {
+  code: string
+  conditions: string[]
+}
+
+interface InferenceResult {
+  rank: number
+  career_code: string
+  career: string
+  combined_cf: number
+  percentage: number
+  fired_rules: FiredRule[]
+  to_improve?: string[]
+}
+
+const IMPROVEMENT_THRESHOLD = 0.8
+
+export default class InferenceService {
+  public async buildFacts(
+    answers: AnswerInput[],
+    educations: EducationInput[]
+  ): Promise<Map<string, number>> {
+    const facts = new Map<string, number>()
+
+    for (const answer of answers) {
+      if (answer.user_cf > 0) {
+        facts.set(answer.symptom_code, answer.user_cf)
+      }
+    }
+
+    const educationRows = await Education.query()
+      .whereIn(
+        'code',
+        educations.map((education) => education.education_code)
+      )
+      .preload('educationSymptoms', (query) => query.preload('symptom'))
+    const educationByCode = new Map(educationRows.map((row) => [row.code, row]))
+
+    for (const { education_code: educationCode, status } of educations) {
+      const mappings = educationByCode.get(educationCode)?.educationSymptoms ?? []
+
+      for (const mapping of mappings) {
+        const code = mapping.symptom.code
+        const educationCf = status === 'graduated' ? mapping.cfGraduated : mapping.cfOngoing
+
+        if (educationCf > 0) {
+          facts.set(code, Math.max(facts.get(code) ?? 0, educationCf))
+        }
+      }
+    }
+
+    return facts
+  }
+
+  public async run(
+    answers: AnswerInput[],
+    educations: EducationInput[]
+  ): Promise<InferenceResult[]> {
+    const facts = await this.buildFacts(answers, educations)
+    const rules = await Rule.query().preload('career').preload('symptoms').orderBy('code')
+    const careers = new Map<string, { title: string; cf: number; firedRules: FiredRule[] }>()
+
+    for (const rule of rules) {
+      const conditions = rule.symptoms.map((symptom) => symptom.code).sort()
+
+      if (!conditions.every((code) => facts.has(code))) {
+        continue
+      }
+
+      const premiseCf = Math.min(...conditions.map((code) => facts.get(code)!))
+      const ruleCf = premiseCf * rule.expertCf
+
+      const career = careers.get(rule.career.code) ?? {
+        title: rule.career.title,
+        cf: 0,
+        firedRules: [],
+      }
+      career.cf = career.cf + ruleCf * (1 - career.cf)
+      career.firedRules.push({ code: rule.code, conditions })
+      careers.set(rule.career.code, career)
+    }
+
+    return [...careers.entries()]
+      .sort(([codeA, a], [codeB, b]) => b.cf - a.cf || codeA.localeCompare(codeB))
+      .map(([careerCode, { title, cf, firedRules }], index) => ({
+        rank: index + 1,
+        career_code: careerCode,
+        career: title,
+        combined_cf: Number(cf.toFixed(4)),
+        percentage: Number((cf * 100).toFixed(2)),
+        fired_rules: firedRules,
+        ...(index === 0 && { to_improve: this.findSymptomsToImprove(firedRules, facts) }),
+      }))
+  }
+
+  private findSymptomsToImprove(firedRules: FiredRule[], facts: Map<string, number>): string[] {
+    const codes = new Set(firedRules.flatMap((rule) => rule.conditions))
+
+    return [...codes].filter((code) => facts.get(code)! < IMPROVEMENT_THRESHOLD)
+  }
+}
