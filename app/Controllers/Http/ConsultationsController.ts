@@ -13,7 +13,58 @@ import crypto from 'node:crypto'
 
 const NO_RESULT_MESSAGE = 'Jawaban belum cukup untuk memberikan rekomendasi karir'
 
+const serializeSummary = (consultation: Consultation) => ({
+  consultation_id: consultation.id,
+  created_at: consultation.createdAt,
+  results: consultation.results.map((result) => ({
+    rank: result.rankOrder,
+    career_code: result.career.code,
+    career: result.career.title,
+    percentage: result.percentage,
+  })),
+})
+
 export default class ConsultationsController {
+  public async index() {
+    const consultations = await Consultation.query()
+      .preload('user')
+      .preload('results', (query) => query.preload('career').orderBy('rank_order'))
+      .orderBy('created_at', 'desc')
+
+    return {
+      data: consultations.map((consultation) => ({
+        ...serializeSummary(consultation),
+        user: consultation.user
+          ? { name: consultation.user.name, email: consultation.user.email }
+          : null,
+      })),
+    }
+  }
+
+  public async mine({ auth }: HttpContextContract) {
+    const consultations = await Consultation.query()
+      .where('userId', auth.user!.id)
+      .preload('results', (query) => query.preload('career').orderBy('rank_order'))
+      .orderBy('created_at', 'desc')
+
+    return { data: consultations.map(serializeSummary) }
+  }
+
+  public async save({ auth, params, response }: HttpContextContract) {
+    const userId = auth.user!.id
+
+    // Claiming in a single query keeps concurrent saves from overwriting the owner
+    await Consultation.query().where('id', params.id).whereNull('userId').update({ userId })
+
+    const consultation = await Consultation.findOrFail(params.id)
+
+    if (consultation.userId !== userId) {
+      return response.conflict({ message: 'Konsultasi sudah tersimpan di akun lain' })
+    }
+
+    return { consultation_id: consultation.id, saved: true }
+  }
+
   public async store({ auth, request, response }: HttpContextContract) {
     const symptoms = await Symptom.all()
     const educations = await Education.all()

@@ -31,4 +31,6 @@ const ANSWER_OPTIONS = {
   ],
 }
 
-export { ANSWER_OPTIONS }
+const CF_SCALE = [0, 0.2, 0.4, 0.6, 0.8, 1]
+
+export { ANSWER_OPTIONS, CF_SCALE }

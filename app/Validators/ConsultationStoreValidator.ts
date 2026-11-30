@@ -22,7 +22,7 @@ export default class ConsultationStoreValidator {
       schema.object().members({
         symptom_code: schema.enum(
           this.symptoms.map((symptom) => symptom.code),
-          [rules.notDerived(this.derivedCodes)]
+          [rules.notOneOf(this.derivedCodes)]
         ),
         user_cf: schema.number([rules.range(Number.MIN_VALUE, 1)]),
       })
@@ -46,7 +46,7 @@ export default class ConsultationStoreValidator {
     'answers.*.object': 'Format jawaban tidak valid',
     'answers.*.symptom_code.required': 'Kode gejala wajib diisi',
     'answers.*.symptom_code.enum': 'Kode gejala tidak dikenali',
-    'answers.*.symptom_code.notDerived': `${this.derivedCodes.join(', ')} hanya diturunkan dari riwayat pendidikan`,
+    'answers.*.symptom_code.notOneOf': `${this.derivedCodes.join(', ')} hanya diturunkan dari riwayat pendidikan`,
     'answers.*.user_cf.required': 'Nilai CF tidak valid',
     'answers.*.user_cf.number': 'Nilai CF tidak valid',
     'answers.*.user_cf.range': 'Nilai CF tidak valid',

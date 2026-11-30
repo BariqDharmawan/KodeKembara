@@ -18,7 +18,7 @@ export default class RegisterValidator {
     'email.required': 'Email wajib diisi',
     'email.email': 'Format email tidak valid',
     'email.maxLength': 'Email maksimal 150 karakter',
-    'email.unique': 'Email sudah terdaftar',
+    'email.unique': 'Email sudah digunakan',
     'password.required': 'Kata sandi wajib diisi',
     'password.minLength': 'Kata sandi minimal 8 karakter',
   }

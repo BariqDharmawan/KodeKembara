@@ -1,8 +1,14 @@
-import { validator } from '@ioc:Adonis/Core/Validator'
+import { ValidationRuntimeOptions, validator } from '@ioc:Adonis/Core/Validator'
 import JsonErrorReporter from 'App/Validators/Reporters/JsonErrorReporter'
+import { CF_SCALE } from 'Config/constant'
 
 // request.validate() picks its reporter through the negotiator, not the "reporter" option
 validator.negotiator(() => JsonErrorReporter)
+
+const report = (
+  rule: string,
+  { errorReporter, pointer, arrayExpressionPointer }: ValidationRuntimeOptions
+) => errorReporter.report(pointer, rule, `${rule} validation failed`, arrayExpressionPointer)
 
 validator.rule('uniqueBy', (items, [field], options) => {
   if (!Array.isArray(items)) {
@@ -12,33 +18,33 @@ validator.rule('uniqueBy', (items, [field], options) => {
   const values = items.map((item) => item?.[field]).filter((value) => value !== undefined)
 
   if (new Set(values).size !== values.length) {
-    options.errorReporter.report(
-      options.pointer,
-      'uniqueBy',
-      'uniqueBy validation failed',
-      options.arrayExpressionPointer
-    )
+    report('uniqueBy', options)
   }
 })
 
-validator.rule('notDerived', (code, [derivedCodes], options) => {
-  if (derivedCodes.includes(code)) {
-    options.errorReporter.report(
-      options.pointer,
-      'notDerived',
-      'notDerived validation failed',
-      options.arrayExpressionPointer
-    )
+validator.rule('notOneOf', (value, [excludedValues], options) => {
+  if (excludedValues.includes(value)) {
+    report('notOneOf', options)
   }
 })
 
 validator.rule('ongoingAllowed', (status, [graduatedOnlyCodes], options) => {
   if (status === 'ongoing' && graduatedOnlyCodes.includes(options.tip.education_code)) {
-    options.errorReporter.report(
-      options.pointer,
-      'ongoingAllowed',
-      'ongoingAllowed validation failed',
-      options.arrayExpressionPointer
-    )
+    report('ongoingAllowed', options)
+  }
+})
+
+validator.rule('cfScale', (value, _, options) => {
+  if (typeof value === 'number' && !CF_SCALE.includes(value)) {
+    report('cfScale', options)
+  }
+})
+
+validator.rule('zeroUnlessOngoing', (value, _, options) => {
+  // "root" holds the raw body, so multipart booleans are still strings here
+  const disallowsOngoing = [false, 0, '0', 'false', 'off'].includes(options.root.allows_ongoing)
+
+  if (disallowsOngoing && typeof value === 'number' && value !== 0) {
+    report('zeroUnlessOngoing', options)
   }
 })
