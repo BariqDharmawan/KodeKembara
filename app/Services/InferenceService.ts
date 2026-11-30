@@ -41,6 +41,10 @@ export default class InferenceService {
       }
     }
 
+    if (educations.length === 0) {
+      return facts
+    }
+
     const educationRows = await Education.query()
       .whereIn(
         'code',
@@ -76,7 +80,7 @@ export default class InferenceService {
     for (const rule of rules) {
       const conditions = rule.symptoms.map((symptom) => symptom.code).sort()
 
-      if (!conditions.every((code) => facts.has(code))) {
+      if (conditions.length === 0 || !conditions.every((code) => facts.has(code))) {
         continue
       }
 

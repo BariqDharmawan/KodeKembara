@@ -27,7 +27,10 @@ export default class ConsultationResult extends BaseModel {
     prepare: (v) => JSON.stringify(v),
     consume: (v) => (typeof v === 'string' ? JSON.parse(v) : v),
   })
-  public explanation: unknown
+  public explanation: {
+    fired_rules: { code: string; conditions: string[] }[]
+    to_improve?: string[]
+  }
 
   @belongsTo(() => Career, { foreignKey: 'careerId' })
   public career: BelongsTo<typeof Career>
