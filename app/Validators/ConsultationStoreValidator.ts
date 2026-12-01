@@ -1,12 +1,15 @@
 import { rules, schema } from '@ioc:Adonis/Core/Validator'
 import Education from 'App/Models/Education'
 import Symptom from 'App/Models/Symptom'
+import ErrorsOnlyReporter from 'App/Validators/Reporters/ErrorsOnlyReporter'
 
 export default class ConsultationStoreValidator {
   constructor(
     private symptoms: Symptom[],
     private educations: Education[]
   ) {}
+
+  public reporter = ErrorsOnlyReporter
 
   private derivedCodes = this.symptoms
     .filter((symptom) => symptom.derivedOnly)

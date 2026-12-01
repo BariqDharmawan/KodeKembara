@@ -10,13 +10,14 @@ interface FieldError {
 }
 
 interface ErrorResponse {
+  message?: string
   errors: FieldError[]
 }
 
 export default class JsonErrorReporter implements ErrorReporterContract<ErrorResponse> {
   public hasErrors = false
 
-  private errors: FieldError[] = []
+  protected errors: FieldError[] = []
 
   constructor(
     private messages: MessagesBagContract,
@@ -45,7 +46,7 @@ export default class JsonErrorReporter implements ErrorReporterContract<ErrorRes
     return new ValidationException(false, this.toJSON())
   }
 
-  public toJSON() {
-    return { errors: this.errors }
+  public toJSON(): ErrorResponse {
+    return { message: this.errors[0].message, errors: this.errors }
   }
 }
