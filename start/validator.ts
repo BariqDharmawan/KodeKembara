@@ -29,6 +29,14 @@ validator.rule('notOneOf', (value, [excludedValues], options) => {
   }
 })
 
+validator.rule('notDerivedOnly', (value, [derivedSymptoms], options) => {
+  const symptom = derivedSymptoms.find(({ code }: { code: string }) => code === value)
+
+  if (symptom) {
+    report('notDerivedOnly', options, { code: symptom.code, name: symptom.name })
+  }
+})
+
 validator.rule('ongoingAllowed', (status, [graduatedOnlyEducations], options) => {
   const education = graduatedOnlyEducations.find(
     ({ code }: { code: string }) => code === options.tip.education_code
