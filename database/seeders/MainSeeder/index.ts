@@ -6,16 +6,11 @@ export default class extends BaseSeeder {
   }
 
   public async run() {
-    await Promise.all([
-      this.runSeeder(await import('../UserSeeder')),
-      this.runSeeder(await import('../CareerAvailableSeeder')),
-      this.runSeeder(await import('../EducationalSeeder')),
-      this.runSeeder(await import('../SkillAvailableSeeder')),
-    ])
-
-    await this.runSeeder(await import('../UserEducationSeeder'))
-    await this.runSeeder(await import('../SkillExperienceSeeder'))
-    await this.runSeeder(await import('../CareerEducationMappingSeeder'))
-    await this.runSeeder(await import('../CareerSkillMappingSeeder'))
+    await this.runSeeder(await import('../CareerSeeder'))
+    await this.runSeeder(await import('../SymptomSeeder'))
+    await this.runSeeder(await import('../RuleSeeder'))
+    await this.runSeeder(await import('../EducationSeeder'))
+    await this.runSeeder(await import('../EducationSymptomSeeder'))
+    await this.runSeeder(await import('../AdminSeeder'))
   }
 }

@@ -6,7 +6,6 @@
  */
 
 import Bouncer from '@ioc:Adonis/Addons/Bouncer'
-import SkillExperience from 'App/Models/SkillExperience'
 import User from 'App/Models/User'
 
 /*
@@ -31,18 +30,9 @@ import User from 'App/Models/User'
 | NOTE: Always export the "actions" const from this file
 |****************************************************************
 */
-export const { actions } = Bouncer.define(
-  'addEditSkillExperience',
-  (user: User, skillExperience: SkillExperience) => {
-    return user.id === skillExperience.user_uuid
-  }
-)
-  .define('deleteSkillUSer', (user: User, skillExperience: SkillExperience) => {
-    return skillExperience.user_uuid === user.id
-  })
-  .define('isAdmin', (user: User) => {
-    return user.role === 'admin'
-  })
+export const { actions } = Bouncer.define('isAdmin', (user: User) => {
+  return user.role === 'admin'
+})
 
 /*
 |--------------------------------------------------------------------------

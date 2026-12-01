@@ -1,21 +1,18 @@
+import { AuthenticationException } from '@adonisjs/auth/build/standalone'
 import type { HttpContextContract } from '@ioc:Adonis/Core/HttpContext'
 
 /**
- * Silent auth middleware can be used as a global middleware to silent check
- * if the user is logged-in or not.
- *
- * The request continues as usual, even when the user is not logged-in.
+ * Lets guests through, but rejects requests that send an invalid token.
  */
 export default class SilentAuthMiddleware {
-  /**
-   * Handle request
-   */
-  public async handle({ auth }: HttpContextContract, next: () => Promise<void>) {
-    /**
-     * Check if user is logged-in or not. If yes, then `ctx.auth.user` will be
-     * set to the instance of the currently logged in user.
-     */
-    await auth.check()
+  public async handle({ auth, request }: HttpContextContract, next: () => Promise<void>) {
+    // request.header() treats an empty header as missing, so read the raw headers
+    const hasAuthorization = request.headers().authorization !== undefined
+
+    if (hasAuthorization && !(await auth.check())) {
+      throw new AuthenticationException('Token tidak valid', '', auth.name)
+    }
+
     await next()
   }
 }

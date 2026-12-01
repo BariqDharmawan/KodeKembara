@@ -28,6 +28,18 @@ export default class ExceptionHandler extends HttpExceptionHandler {
       return ctx.response.unauthorized({ message: error.message })
     }
 
+    const code = (error as { code?: string } | null)?.code
+
+    if (code === 'E_ROW_NOT_FOUND') {
+      return ctx.response.notFound({ message: 'Data tidak ditemukan' })
+    }
+
+    if (code === 'ER_ROW_IS_REFERENCED' || code === 'ER_ROW_IS_REFERENCED_2') {
+      return ctx.response.conflict({
+        message: 'Data masih dipakai data lain sehingga tidak dapat dihapus',
+      })
+    }
+
     return super.handle(error, ctx)
   }
 }

@@ -1,73 +1,36 @@
-const EDUCATION_AVAILABLE = [
-  'SMK Rekayasa Perangkat Lunak',
-  'SMK Teknik Komputer Jaringan',
-  'SMK Multimedia',
-  'S1 Informatika',
-  'S1 Sistem Informasi',
-  'S1 Desain Komunikasi Visual',
+const PROFICIENCY_OPTIONS = [
+  { label: 'Tidak sama sekali', user_cf: 0 },
+  { label: 'Sangat kurang', user_cf: 0.2 },
+  { label: 'Kurang', user_cf: 0.4 },
+  { label: 'Cukup', user_cf: 0.6 },
+  { label: 'Baik', user_cf: 0.8 },
+  { label: 'Sangat baik', user_cf: 1 },
 ]
 
-const USER_DUMMY = {
-  admin: ['admin@kodekembara.com'],
-  customer: ['bariq@kodekembara.com', 'customer1@kodekembara.com', 'customer2@kodekembara.com'],
+const ANSWER_OPTIONS = {
+  interest: PROFICIENCY_OPTIONS,
+  skill: PROFICIENCY_OPTIONS,
+  experience: [
+    { label: 'Belum pernah', user_cf: 0 },
+    { label: 'Kurang dari 3 bulan', user_cf: 0.2 },
+    { label: '3 sampai 5 bulan', user_cf: 0.4 },
+    { label: '6 sampai 11 bulan', user_cf: 0.6 },
+    { label: '12 sampai 23 bulan', user_cf: 0.8 },
+    { label: '24 bulan atau lebih', user_cf: 1 },
+  ],
+  education: [
+    { label: 'Tidak pernah', user_cf: 0 },
+    { label: 'Pernah mengenal materinya', user_cf: 0.2 },
+    { label: 'Belajar mandiri atau kursus daring tanpa sertifikat', user_cf: 0.4 },
+    { label: 'Mata kuliah terkait lulus', user_cf: 0.6 },
+    {
+      label: 'Mata kuliah terkait lulus dengan nilai B atau lebih, atau pelatihan bersertifikat',
+      user_cf: 0.8,
+    },
+    { label: 'Sertifikasi profesi di bidang tersebut', user_cf: 1 },
+  ],
 }
 
-const INITIAL_SKILL_AVAILABLE = [
-  'Golang',
-  'NodeJS',
-  'Java',
-  'PHP',
-  'Typescript',
-  'Docker',
-  'React',
-  'Flutter',
-  'Kotlin',
-  'Swift',
-  'Springboot',
-  'Apache Kafka',
-  'GraphQL',
-  'Javascript',
-  'HTML/CSS',
-  'Python',
-]
+const CF_SCALE = [0, 0.2, 0.4, 0.6, 0.8, 1]
 
-const INITIAL_CAREER_AVAILABLE = [
-  'Mobile Engineer',
-  'Backend Engineer',
-  'Frontend (Web) Developer',
-  'Devops Engineer',
-  'Video Game Designer',
-  'Data scientist',
-  'Application security engineer',
-  'Machine learning engineer',
-]
-
-const TOTAL_USER_DUMMY = 100
-
-const TABLE_NAME = {
-  career_available: 'career_availables',
-  educationals: 'educationals',
-  users: 'users',
-  career_recommendations: 'career_recommendations',
-  skill_experiences: 'skill_experiences',
-  profiles: 'profiles',
-  skill_availables: 'skill_availables',
-  career_skill_requirements: 'career_skill_requirements',
-  career_skill_confidences: 'career_skill_confidences',
-  user_educational_takens: 'user_educational_takens',
-  skill_confidences: 'skill_confidences',
-  career_education_mappings: 'career_education_mappings',
-  career_skill_mappings: 'career_skill_mappings',
-}
-
-const MAX_BELIEF_WEIGHT = 0.99
-
-export {
-  MAX_BELIEF_WEIGHT,
-  TABLE_NAME,
-  EDUCATION_AVAILABLE,
-  USER_DUMMY,
-  INITIAL_SKILL_AVAILABLE,
-  INITIAL_CAREER_AVAILABLE,
-  TOTAL_USER_DUMMY,
-}
+export { ANSWER_OPTIONS, CF_SCALE }
