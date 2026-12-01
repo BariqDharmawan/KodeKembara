@@ -7,8 +7,9 @@ validator.negotiator(() => JsonErrorReporter)
 
 const report = (
   rule: string,
-  { errorReporter, pointer, arrayExpressionPointer }: ValidationRuntimeOptions
-) => errorReporter.report(pointer, rule, `${rule} validation failed`, arrayExpressionPointer)
+  { errorReporter, pointer, arrayExpressionPointer }: ValidationRuntimeOptions,
+  args?: Record<string, string>
+) => errorReporter.report(pointer, rule, `${rule} validation failed`, arrayExpressionPointer, args)
 
 validator.rule('uniqueBy', (items, [field], options) => {
   if (!Array.isArray(items)) {
@@ -28,9 +29,13 @@ validator.rule('notOneOf', (value, [excludedValues], options) => {
   }
 })
 
-validator.rule('ongoingAllowed', (status, [graduatedOnlyCodes], options) => {
-  if (status === 'ongoing' && graduatedOnlyCodes.includes(options.tip.education_code)) {
-    report('ongoingAllowed', options)
+validator.rule('ongoingAllowed', (status, [graduatedOnlyEducations], options) => {
+  const education = graduatedOnlyEducations.find(
+    ({ code }: { code: string }) => code === options.tip.education_code
+  )
+
+  if (status === 'ongoing' && education) {
+    report('ongoingAllowed', options, { code: education.code, name: education.name })
   }
 })
 

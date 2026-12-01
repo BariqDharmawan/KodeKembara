@@ -10,7 +10,6 @@ interface FieldError {
 }
 
 interface ErrorResponse {
-  message: string
   errors: FieldError[]
 }
 
@@ -47,6 +46,6 @@ export default class JsonErrorReporter implements ErrorReporterContract<ErrorRes
   }
 
   public toJSON() {
-    return { message: this.errors[0].message, errors: this.errors }
+    return { errors: this.errors }
   }
 }

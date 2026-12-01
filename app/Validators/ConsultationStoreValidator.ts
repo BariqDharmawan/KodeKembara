@@ -12,9 +12,7 @@ export default class ConsultationStoreValidator {
     .filter((symptom) => symptom.derivedOnly)
     .map((symptom) => symptom.code)
 
-  private graduatedOnlyCodes = this.educations
-    .filter((education) => !education.allowsOngoing)
-    .map((education) => education.code)
+  private graduatedOnlyEducations = this.educations.filter((education) => !education.allowsOngoing)
 
   // Codes are matched in memory because MySQL's collation would accept "g21" as "G21"
   public schema = schema.create({
@@ -31,7 +29,7 @@ export default class ConsultationStoreValidator {
       schema.object().members({
         education_code: schema.enum(this.educations.map((education) => education.code)),
         status: schema.enum(['graduated', 'ongoing'] as const, [
-          rules.ongoingAllowed(this.graduatedOnlyCodes),
+          rules.ongoingAllowed(this.graduatedOnlyEducations),
         ]),
       })
     ),
@@ -58,6 +56,7 @@ export default class ConsultationStoreValidator {
     'educations.*.education_code.enum': 'Kode riwayat pendidikan tidak dikenali',
     'educations.*.status.required': 'Status riwayat pendidikan wajib diisi',
     'educations.*.status.enum': 'Status riwayat pendidikan tidak valid',
-    'educations.*.status.ongoingAllowed': 'Status sedang ditempuh tidak berlaku untuk riwayat ini',
+    'educations.*.status.ongoingAllowed':
+      'Status sedang ditempuh tidak berlaku untuk riwayat {{ options.name }} ({{ options.code }})',
   }
 }
