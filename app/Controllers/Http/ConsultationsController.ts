@@ -146,7 +146,11 @@ export default class ConsultationsController {
       })),
       message: consultation.results.length > 0 ? null : NO_RESULT_MESSAGE,
       answers: consultation.answers
-        .map((answer) => ({ symptom_code: answer.symptom.code, user_cf: answer.userCf }))
+        .map(({ symptom, userCf }) => ({
+          symptom_code: symptom.code,
+          symptom_name: symptom.name,
+          user_cf: userCf,
+        }))
         .sort((a, b) => a.symptom_code.localeCompare(b.symptom_code)),
       educations: consultation.educations
         .map(({ education, status }) => ({ education_code: education.code, status }))
