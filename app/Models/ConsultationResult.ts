@@ -1,4 +1,5 @@
 import { BaseModel, BelongsTo, belongsTo, column } from '@ioc:Adonis/Lucid/Orm'
+import type { FiredRule } from 'App/Services/InferenceService'
 import crypto from 'node:crypto'
 import Career from './Career'
 
@@ -28,7 +29,7 @@ export default class ConsultationResult extends BaseModel {
     consume: (v) => (typeof v === 'string' ? JSON.parse(v) : v),
   })
   public explanation: {
-    fired_rules: { code: string; conditions: string[] }[]
+    fired_rules: FiredRule[]
     to_improve?: string[]
   }
 

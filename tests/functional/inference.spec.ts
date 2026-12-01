@@ -33,6 +33,17 @@ test.group('InferenceService', () => {
       frontend.fired_rules.map((rule) => rule.code),
       ['R01', 'R02', 'R03']
     )
+    assert.deepEqual(frontend.fired_rules[1], {
+      code: 'R02',
+      description:
+        'JIKA Menguasai HTML, CSS, dan JavaScript DAN Berpengalaman membangun antarmuka web MAKA Frontend Developer',
+      conditions: [
+        { code: 'G05', name: 'Menguasai HTML, CSS, dan JavaScript' },
+        { code: 'G16', name: 'Berpengalaman membangun antarmuka web' },
+      ],
+      career: { code: 'P01', title: 'Frontend Developer' },
+      expert_cf: 0.75,
+    })
     assert.sameMembers(frontend.to_improve!, ['G08', 'G16'])
 
     assert.equal(backend.rank, 2)

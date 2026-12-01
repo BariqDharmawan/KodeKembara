@@ -11,9 +11,12 @@ interface EducationInput {
   status: 'graduated' | 'ongoing'
 }
 
-interface FiredRule {
+export interface FiredRule {
   code: string
-  conditions: string[]
+  description: string
+  conditions: { code: string; name: string }[]
+  career: { code: string; title: string }
+  expert_cf: number
 }
 
 interface InferenceResult {
@@ -78,13 +81,15 @@ export default class InferenceService {
     const careers = new Map<string, { title: string; cf: number; firedRules: FiredRule[] }>()
 
     for (const rule of rules) {
-      const conditions = rule.symptoms.map((symptom) => symptom.code).sort()
+      const conditions = rule.symptoms
+        .map(({ code, name }) => ({ code, name }))
+        .sort((a, b) => a.code.localeCompare(b.code))
 
-      if (conditions.length === 0 || !conditions.every((code) => facts.has(code))) {
+      if (conditions.length === 0 || !conditions.every(({ code }) => facts.has(code))) {
         continue
       }
 
-      const premiseCf = Math.min(...conditions.map((code) => facts.get(code)!))
+      const premiseCf = Math.min(...conditions.map(({ code }) => facts.get(code)!))
       const ruleCf = premiseCf * rule.expertCf
 
       const career = careers.get(rule.career.code) ?? {
@@ -93,7 +98,13 @@ export default class InferenceService {
         firedRules: [],
       }
       career.cf = career.cf + ruleCf * (1 - career.cf)
-      career.firedRules.push({ code: rule.code, conditions })
+      career.firedRules.push({
+        code: rule.code,
+        description: `JIKA ${conditions.map(({ name }) => name).join(' DAN ')} MAKA ${career.title}`,
+        conditions,
+        career: { code: rule.career.code, title: career.title },
+        expert_cf: rule.expertCf,
+      })
       careers.set(rule.career.code, career)
     }
 
@@ -111,7 +122,7 @@ export default class InferenceService {
   }
 
   private findSymptomsToImprove(firedRules: FiredRule[], facts: Map<string, number>): string[] {
-    const codes = new Set(firedRules.flatMap((rule) => rule.conditions))
+    const codes = new Set(firedRules.flatMap((rule) => rule.conditions.map(({ code }) => code)))
 
     return [...codes].filter((code) => facts.get(code)! < IMPROVEMENT_THRESHOLD)
   }
