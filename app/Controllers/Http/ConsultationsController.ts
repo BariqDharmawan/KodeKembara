@@ -24,6 +24,13 @@ const serializeSummary = (consultation: Consultation) => ({
   })),
 })
 
+// to_improve is stored as codes only, so names are added when building the response
+const addSymptomNames = (codes: string[] | undefined, symptoms: Symptom[]) => {
+  const names = new Map(symptoms.map(({ code, name }) => [code, name]))
+
+  return codes?.map((code) => ({ symptom_code: code, symptom_name: names.get(code) ?? null }))
+}
+
 export default class ConsultationsController {
   public async index() {
     const consultations = await Consultation.query()
@@ -120,7 +127,10 @@ export default class ConsultationsController {
 
     return response.status(results.length > 0 ? 201 : 200).send({
       consultation_id: consultationId,
-      results,
+      results: results.map((result) => ({
+        ...result,
+        to_improve: addSymptomNames(result.to_improve, symptoms),
+      })),
       message: results.length > 0 ? null : NO_RESULT_MESSAGE,
     })
   }
@@ -142,7 +152,10 @@ export default class ConsultationsController {
         combined_cf: result.combinedCf,
         percentage: result.percentage,
         fired_rules: result.explanation.fired_rules,
-        to_improve: result.explanation.to_improve,
+        to_improve: addSymptomNames(
+          result.explanation.to_improve,
+          consultation.answers.map(({ symptom }) => symptom)
+        ),
       })),
       message: consultation.results.length > 0 ? null : NO_RESULT_MESSAGE,
       answers: consultation.answers
