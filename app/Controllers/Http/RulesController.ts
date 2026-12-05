@@ -35,7 +35,14 @@ export default class RulesController {
       await this.attachSymptoms(rule, symptomIds, client)
     })
 
-    return response.created(await this.findSerialized(id))
+    const rule = await this.findWithRelations(id)
+
+    return response.created({
+      ...serializeRule(rule),
+      symptoms: rule.symptoms
+        .map(({ code, name }) => ({ symptom_code: code, symptom_name: name }))
+        .sort((a, b) => a.symptom_code.localeCompare(b.symptom_code)),
+    })
   }
 
   public async update({ params, request }: HttpContextContract) {
@@ -62,13 +69,11 @@ export default class RulesController {
   }
 
   private async findSerialized(id: string) {
-    const rule = await Rule.query()
-      .where('id', id)
-      .preload('career')
-      .preload('symptoms')
-      .firstOrFail()
+    return serializeRule(await this.findWithRelations(id))
+  }
 
-    return serializeRule(rule)
+  private findWithRelations(id: string) {
+    return Rule.query().where('id', id).preload('career').preload('symptoms').firstOrFail()
   }
 
   private async validatePayload(request: HttpContextContract['request'], ignoredId?: string) {
