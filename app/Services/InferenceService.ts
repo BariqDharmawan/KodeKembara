@@ -36,6 +36,7 @@ export default class InferenceService {
     answers: AnswerInput[],
     educations: EducationInput[]
   ): Promise<Map<string, number>> {
+    // Workplace: hanya gejala dengan CF user > 0 yang menjadi fakta
     const facts = new Map<string, number>()
 
     for (const answer of answers) {
@@ -48,6 +49,7 @@ export default class InferenceService {
       return facts
     }
 
+    // Riwayat pendidikan: CF user gejala pendidikan = nilai terbesar dari jawaban dan riwayat (Subbab 3.3.3)
     const educationRows = await Education.query()
       .whereIn(
         'code',
@@ -85,19 +87,20 @@ export default class InferenceService {
         .map(({ code, name }) => ({ code, name }))
         .sort((a, b) => a.code.localeCompare(b.code))
 
+      // Forward Chaining: rule terpenuhi bila seluruh gejala pada IF ada di fakta
       if (conditions.length === 0 || !conditions.every(({ code }) => facts.has(code))) {
         continue
       }
 
-      const premiseCf = Math.min(...conditions.map(({ code }) => facts.get(code)!))
-      const ruleCf = premiseCf * rule.expertCf
+      const premiseCf = Math.min(...conditions.map(({ code }) => facts.get(code)!)) // Persamaan 3.1
+      const ruleCf = premiseCf * rule.expertCf // Persamaan 2.2
 
       const career = careers.get(rule.career.code) ?? {
         title: rule.career.title,
         cf: 0,
         firedRules: [],
       }
-      career.cf = career.cf + ruleCf * (1 - career.cf)
+      career.cf = career.cf + ruleCf * (1 - career.cf) // Persamaan 2.3
       career.firedRules.push({
         code: rule.code,
         description: `JIKA ${conditions.map(({ name }) => name).join(' DAN ')} MAKA ${career.title}`,
@@ -109,18 +112,19 @@ export default class InferenceService {
     }
 
     return [...careers.entries()]
-      .sort(([codeA, a], [codeB, b]) => b.cf - a.cf || codeA.localeCompare(codeB))
+      .sort(([codeA, a], [codeB, b]) => b.cf - a.cf || codeA.localeCompare(codeB)) // CF sama: urut kode karir
       .map(([careerCode, { title, cf, firedRules }], index) => ({
         rank: index + 1,
         career_code: careerCode,
         career: title,
         combined_cf: Number(cf.toFixed(4)),
-        percentage: Number((cf * 100).toFixed(2)),
+        percentage: Number((cf * 100).toFixed(2)), // Persamaan 3.2
         fired_rules: firedRules,
         ...(index === 0 && { to_improve: this.findSymptomsToImprove(firedRules, facts) }),
       }))
   }
 
+  // Fasilitas penjelasan: gejala karir teratas dengan CF user di bawah 0,8
   private findSymptomsToImprove(firedRules: FiredRule[], facts: Map<string, number>): string[] {
     const codes = new Set(firedRules.flatMap((rule) => rule.conditions.map(({ code }) => code)))
 
