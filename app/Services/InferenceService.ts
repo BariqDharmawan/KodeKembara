@@ -80,18 +80,23 @@ export default class InferenceService {
   ): Promise<InferenceResult[]> {
     const facts = await this.buildFacts(answers, educations)
     const rules = await Rule.query().preload('career').preload('symptoms').orderBy('code')
+
+    // Forward Chaining: rule terpenuhi bila seluruh gejala pada IF ada di fakta
+    const matchedRules = rules
+      .map((rule) => ({
+        rule,
+        conditions: rule.symptoms
+          .map(({ code, name }) => ({ code, name }))
+          .sort((a, b) => a.code.localeCompare(b.code)),
+      }))
+      .filter(
+        ({ conditions }) => conditions.length > 0 && conditions.every(({ code }) => facts.has(code))
+      )
+
     const careers = new Map<string, { title: string; cf: number; firedRules: FiredRule[] }>()
 
-    for (const rule of rules) {
-      const conditions = rule.symptoms
-        .map(({ code, name }) => ({ code, name }))
-        .sort((a, b) => a.code.localeCompare(b.code))
-
-      // Forward Chaining: rule terpenuhi bila seluruh gejala pada IF ada di fakta
-      if (conditions.length === 0 || !conditions.every(({ code }) => facts.has(code))) {
-        continue
-      }
-
+    // Certainty Factor: hitung CF setiap rule terpenuhi, lalu gabungkan per karir
+    for (const { rule, conditions } of matchedRules) {
       const premiseCf = Math.min(...conditions.map(({ code }) => facts.get(code)!)) // Persamaan 3.1
       const ruleCf = premiseCf * rule.expertCf // Persamaan 2.2
 
